@@ -301,7 +301,7 @@
                  base NVD y es lenta). Ejecutar con:
                    export NVD_API_KEY=TU_CLAVE  &&  mvn org.owasp:dependency-check-maven:check
                  Informe: target/dependency-check-report.html
-                 ============================================================ -->
+                 ============================================================ 
             <plugin>
                 <groupId>org.owasp</groupId>
                 <artifactId>dependency-check-maven</artifactId>
@@ -314,7 +314,7 @@
                         <format>XML</format>
                     </formats>
                 </configuration>
-            </plugin>
+            </plugin> -->
         </plugins>
     </build>
 </project>
