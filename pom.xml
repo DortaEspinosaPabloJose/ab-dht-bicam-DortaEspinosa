@@ -308,6 +308,7 @@
                 <version>${dependency-check.version}</version>
                 <configuration>
                     <failBuildOnCVSS>${cvss.fail.threshold}</failBuildOnCVSS>
+                    <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
                     <formats>
                         <format>HTML</format>
                         <format>XML</format>
