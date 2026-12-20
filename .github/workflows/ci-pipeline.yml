@@ -57,6 +57,7 @@ jobs:
   sonarcloud-scan:
     name: C. SonarCloud Scan
     runs-on: ubuntu-latest
+    needs: quality-and-security
     permissions:
       contents: read
       id-token: write
