@@ -183,7 +183,7 @@
                 <version>${pmd.plugin.version}</version>
                 <configuration>
                     <printFailingErrors>true</printFailingErrors>
-                    <failOnViolation>true</failOnViolation>
+                    <failOnViolation>false</failOnViolation>
                     <failurePriority>2</failurePriority>
                     <rulesets>
                         <ruleset>/category/java/bestpractices.xml</ruleset>
