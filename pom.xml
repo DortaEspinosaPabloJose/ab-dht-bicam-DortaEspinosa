@@ -49,14 +49,12 @@
         <cvss.fail.threshold>7</cvss.fail.threshold>
         <jacoco.line.minimum>0.80</jacoco.line.minimum>
     </properties>
-
-    <dependencies>
-        <!-- Logging -->
+<dependencies>
+        <!-- Logging (IMPRESCINDIBLE para compilar) -->
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>log4j-over-slf4j</artifactId>
+            <artifactId>slf4j-api</artifactId>
             <version>${slf4j.version}</version>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>ch.qos.logback</groupId>
@@ -65,18 +63,26 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Lectura de Excel (usado por problem.extension.MetricasMultiobjetivo) -->
-         <dependency>
-             <groupId>net.sourceforge.jexcelapi</groupId>
-             <artifactId>jxl</artifactId>
-             <version>2.6.12</version>
-             <exclusions>
-                 <exclusion>
-                     <groupId>log4j</groupId>
-                     <artifactId>log4j</artifactId>
-                 </exclusion>
-             </exclusions>
-         </dependency>
+        <!-- Lectura de Excel (sin el log4j 1.2 vulnerable) -->
+        <dependency>
+            <groupId>net.sourceforge.jexcelapi</groupId>
+            <artifactId>jxl</artifactId>
+            <version>2.6.12</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Puente seguro para que las llamadas de jxl a log4j pasen por SLF4J/Logback -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>log4j-over-slf4j</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>runtime</scope>
+        </dependency>
 
         <!-- Testing -->
         <dependency>
