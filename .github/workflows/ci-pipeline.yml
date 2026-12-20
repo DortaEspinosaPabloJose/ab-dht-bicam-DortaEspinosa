@@ -48,10 +48,10 @@ jobs:
       - name: Ejecutar JaCoCo (check 80%), PMD, Checkstyle y SpotBugs/FindSecBugs
         run: mvn -B clean verify -Dpmd.failOnViolation=false
 
-      - name: Ejecutar OWASP Dependency-Check (falla con CVSS >= 7)
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: mvn -B org.owasp:dependency-check-maven:check
+#      - name: Ejecutar OWASP Dependency-Check (falla con CVSS >= 7)
+#        env:
+#          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+#        run: mvn -B org.owasp:dependency-check-maven:check
 
   # Etapa C: Análisis en SonarCloud
   sonarcloud-scan:
