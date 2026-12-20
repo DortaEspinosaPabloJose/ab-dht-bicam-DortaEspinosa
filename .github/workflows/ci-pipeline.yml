@@ -1,15 +1,17 @@
-name: CI Pipeline - BICIAM
+name: CI Pipeline - BiCIAM
 
 on:
   push:
     branches:
       - main
+      - master
   pull_request:
     branches:
       - main
+      - master
 
 jobs:
-  # Etapa A: Compilación y Pruebas Unitarias
+  # Etapa A: Compilación y Pruebas Unitarias (JUnit 5)
   build-and-test:
     name: A. Build & Unit Test
     runs-on: ubuntu-latest
@@ -17,15 +19,16 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v4
 
-      - name: Configurar JDK
+      - name: Configurar JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '17' # Ajusta a la versión de Java de tu pom.xml
+          java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Compilar y ejecutar pruebas unitarias (JUnit 5)
-        run: mvn -B clean verify
+      - name: Compilar y ejecutar pruebas unitarias
+        # Se usa 'test' para aislar compilación y JUnit 5 de los checks de 'verify'
+        run: mvn -B clean test
 
   # Etapa B: Análisis de Calidad y Seguridad
   quality-and-security:
@@ -36,24 +39,21 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v4
 
-      - name: Configurar JDK
+      - name: Configurar JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Ejecutar JaCoCo, Checkstyle, PMD, SpotBugs y OWASP Dependency-Check
+      - name: Ejecutar JaCoCo (check 80%), PMD, Checkstyle y SpotBugs/FindSecBugs
+        # En tu pom.xml estos 4 plugins ya están enlazados a la fase 'verify'
+        run: mvn -B clean verify
+
+      - name: Ejecutar OWASP Dependency-Check (falla con CVSS >= 7)
         env:
-          # Opcional pero recomendado para evitar límites de la API de NVD
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          mvn -B clean test jacoco:report \
-            checkstyle:check \
-            pmd:check \
-            spotbugs:check \
-            org.owasp:dependency-check-maven:check \
-            -DfailBuildOnCVSS=7
+        run: mvn -B org.owasp:dependency-check-maven:check
 
   # Etapa C: Análisis en SonarCloud
   sonarcloud-scan:
@@ -66,22 +66,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Configurar JDK
+      - name: Configurar JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Generar cobertura y subir análisis a SonarCloud
+      - name: Generar informes (JaCoCo, PMD, Checkstyle, SpotBugs) y subir a SonarCloud
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+          mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
             -Dsonar.qualitygate.wait=true
 
-  # Etapa 4: Generación y publicación del artefacto (.jar)
+  # Etapa 4: Generación y publicación del artefacto (.jar + dependencias)
   build-artifact:
     name: D. Generate & Upload Artifact
     runs-on: ubuntu-latest
@@ -90,19 +90,21 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v4
 
-      - name: Configurar JDK
+      - name: Configurar JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Empaquetar JAR final
+      - name: Empaquetar BiCIAM.jar y copiar dependencias en target/lib
         run: mvn -B package -DskipTests
 
-      - name: Publicar artefacto (.jar)
+      - name: Publicar artefacto (.jar y lib/)
         uses: actions/upload-artifact@v4
         with:
-          name: biciam-artifact
-          path: target/*.jar
+          name: BiCIAM-artifact
+          path: |
+            target/BiCIAM-*.jar
+            target/lib/
           retention-days: 14
